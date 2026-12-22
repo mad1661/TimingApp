@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { insertRuns, insertEvent, invalidateEventCache, logFetch } from "@/lib/db";
 import { parseEdataFile } from "@/lib/edata-parse";
 
@@ -7,7 +8,7 @@ import { parseEdataFile } from "@/lib/edata-parse";
 // the round before last.
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const formData = await request.formData();
     const files = formData.getAll("files").filter((f): f is File => f instanceof File);
@@ -111,3 +112,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to process EData files" }, { status: 500 });
   }
 }
+
+export const POST = withApiAuth(postHandler);

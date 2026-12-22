@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { saveTechCards, getTechCardByCarNumber, getTechCardByName, searchTechCards, getAllTechCards } from "@/lib/db";
 import { parseTechCardWorkbook } from "@/lib/tech-card-parse";
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File;
@@ -38,7 +39,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const carNumber = params.get("car_number");
   const firstName = params.get("first_name");
@@ -68,3 +69,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Failed to fetch tech cards" }, { status: 500 });
   }
 }
+
+export const POST = withApiAuth(postHandler);
+export const GET = withApiAuth(getHandler);

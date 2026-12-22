@@ -17,8 +17,9 @@ export default function AppShell({ children }: { children: ReactNode }) {
   // points link.
   const isStandaloneSharedPage =
     pathname.startsWith("/day/") || pathname.startsWith("/share") || pathname.startsWith("/p/");
+  const isLoginPage = pathname === "/login";
 
-  if (isSetupPage || isStandaloneSharedPage) {
+  if (isSetupPage || isStandaloneSharedPage || isLoginPage) {
     return <main className="min-h-screen">{children}</main>;
   }
 

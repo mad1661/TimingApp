@@ -32,6 +32,12 @@ function init() {
   db = getFirestore(app);
 }
 
+/** Shared Admin app (Auth session cookies, Firestore). */
+export function getAdminApp(): App {
+  if (!app) init();
+  return app;
+}
+
 export function getDb(): Firestore {
   if (!db) init();
   return db;

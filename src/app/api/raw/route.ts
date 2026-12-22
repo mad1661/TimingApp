@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import {
   getFullEvent,
   getCategoryRuns,
@@ -19,7 +20,7 @@ const NO_STORE = { "Cache-Control": "no-store, no-cache, must-revalidate, max-ag
 // mapApiRunsToRunRows() turns it into, and the runs currently stored in
 // Firestore — so the three can be compared side by side. Server-only (uses the
 // API key + db); reachable only where api.nhra.com is (the deployed app).
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { eventType, startDate, season, eventCode, eventName, category, count, mode } = body;
@@ -77,3 +78,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

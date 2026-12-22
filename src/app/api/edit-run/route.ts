@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getDb } from "@/lib/firebase-admin";
 import { getEventRunsIncludingIgnored, getIgnoredKeys, upsertRun, type RunRow } from "@/lib/db";
 
@@ -28,7 +29,7 @@ const STRING_FIELDS = new Set([
   "result", "place", "category", "lane",
 ]);
 
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const { event_code, season, dedup_key, updates } = body as {
@@ -160,3 +161,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to edit run" }, { status: 500 });
   }
 }
+
+export const POST = withApiAuth(postHandler);

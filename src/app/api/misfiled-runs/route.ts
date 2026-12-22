@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getMisfiledPlan, moveMisfiledRuns, restoreMisfiledRuns } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ const NO_STORE_HEADERS = {
  *                         take them off the event (never deleted)
  *      action "restore" — put every quarantined row back under the event
  */
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const eventCode = params.get("event_code") || "";
   const season = params.get("season") || "";
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const { event_code, season, action, confirm, start_date } = await request.json();
     if (!event_code || !season) {
@@ -63,3 +64,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: err instanceof Error ? err.message : "Action failed" }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import {
   nhraLogin,
   listEventsWithCookies,
@@ -25,7 +26,7 @@ function evKey(e: NhraEvent): string {
 // mode "list", then feeds events back in small batches via mode "events".
 // Keeping each request to one login + a few events stays within the serverless
 // request timeout while the page shows live progress.
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { username, password, mode } = body;
@@ -80,3 +81,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

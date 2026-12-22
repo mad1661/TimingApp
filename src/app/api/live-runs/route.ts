@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { loginAndFetch, fetchEventList } from "@/lib/scraper";
 import { excludeIgnoredRuns, getIgnoredKeys } from "@/lib/db";
 import { eventWindow, inEventWindow } from "@/lib/race-day";
@@ -15,11 +16,11 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-export async function OPTIONS() {
+async function optionsHandler() {
   return new NextResponse(null, { status: 204, headers: CORS });
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     // Secrets can carry a trailing newline from Secret Manager — trim them.
     const username = process.env.NHRA_USERNAME?.trim();
@@ -59,3 +60,6 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export const OPTIONS = withApiAuth(optionsHandler);
+export const GET = withApiAuth(getHandler);

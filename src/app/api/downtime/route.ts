@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getDb } from "@/lib/firebase-admin";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,7 @@ function eventKey(eventCode: string, season: string): string {
   return `${eventCode}_${season}`;
 }
 
-export async function GET(req: NextRequest) {
+async function getHandler(req: NextRequest) {
   const eventCode = req.nextUrl.searchParams.get("event_code");
   const season = req.nextUrl.searchParams.get("season");
   if (!eventCode || !season) {
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const { event_code, season, reason, reasonLabel, startTime, endTime, date } = body;
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+async function deleteHandler(req: NextRequest) {
   const eventCode = req.nextUrl.searchParams.get("event_code");
   const season = req.nextUrl.searchParams.get("season");
   const id = req.nextUrl.searchParams.get("id");
@@ -90,3 +91,7 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Failed to delete downtime" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);
+export const DELETE = withApiAuth(deleteHandler);

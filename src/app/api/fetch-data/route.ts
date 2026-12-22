@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { loginAndFetch } from "@/lib/scraper";
 import { fetchEventRunsViaApi } from "@/lib/nhra-api";
 import { storeScrapedRuns, insertEvent, logFetch, purgeEventRuns, invalidateEventCache } from "@/lib/db";
@@ -12,7 +13,7 @@ const NO_STORE_HEADERS = {
   "Expires": "0",
 };
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { username, password, season, eventType, eventCode, startDate, eventName, dateFilter, purge, dataSource } = body;
@@ -74,3 +75,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { techCardViewerLogin, listTechCardEvents, scrapeTechCards } from "@/lib/techcardviewer-scraper";
 import { racefilesLogin, listCompulinkEvents, downloadCompulinkExcel } from "@/lib/racefiles-compulink";
 import { parseTechCardWorkbook } from "@/lib/tech-card-parse";
@@ -21,7 +22,7 @@ const NO_STORE_HEADERS = {
 //    generates the full .xlsx per event (slow, complete fields).
 // The client loops: mode "list" to enumerate events, then mode "events" to
 // import a small batch at a time (keeping each request within the timeout).
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { username, password, mode, source } = body;
@@ -88,3 +89,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

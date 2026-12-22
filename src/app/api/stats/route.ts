@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getDashboardStats, getCategoryStats, getDetailedCategoryStats, getRacerRuns, getRacerRunsAllEvents, getCarNumberRuns, getCarNumberRunsAllEvents, searchRacers, searchRacersAllEvents, getEliminationRuns, detectNoShows, getAllNoShows, getDidNotRace, getMissingFromEliminations, getDoubledUpRacers, getOpponentsForRuns, getScheduleData, getLatestPair, getNextPair, getBestLosingPackage, getEventWinners, getPerfectReactionTimes, getDeadOnRuns, bulkLookupMembership, getQualifyingConfig, saveQualifyingConfig, getQualifyingResults, getClassIndexTable, saveClassIndexTable, getVisibleEventRuns, getLadderHeader, saveLadderHeader, getLadderState, saveLadderState, getLadderRoundResults, getClassElimBreakdown, saveClassElimConfig } from "@/lib/db";
 import { isSameRacer } from "@/lib/run-finish";
 
@@ -22,7 +23,7 @@ function jsonResponse(data: unknown, init?: { status?: number }): Response {
   });
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
     const type = params.get("type") || "dashboard";
@@ -295,7 +296,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { type, event_code, season } = body;
@@ -364,3 +365,6 @@ export async function POST(request: NextRequest) {
     return jsonResponse({ error: "Failed" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

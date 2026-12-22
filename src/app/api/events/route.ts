@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getEvents, getFetchLog } from "@/lib/db";
 
-export async function GET() {
+async function getHandler() {
   try {
     const [events, fetchLog] = await Promise.all([getEvents(), getFetchLog()]);
     return NextResponse.json({ events, fetchLog });
@@ -10,3 +11,5 @@ export async function GET() {
     return NextResponse.json({ error: "Failed to query events" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);

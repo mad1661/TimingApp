@@ -21,3 +21,12 @@ env:
   # Re-add this once the NHRA_API_KEY secret exists, to re-enable the API source.
   - variable: FB_ADMIN_PROJECT_ID
     value: nhra-timing-app
+  # Comma-separated allowlisted login emails (lowercased). Empty = nobody can
+  # create a session. Do not commit real addresses — the repo is public.
+  # Before merge: set this in App Hosting (plain value or Secret Manager
+  # secret AUTH_ALLOWED_EMAILS) and add NEXT_PUBLIC_FIREBASE_API_KEY /
+  # NEXT_PUBLIC_FIREBASE_APP_ID (public web config; also AUTH_DOMAIN /
+  # PROJECT_ID if they differ from the nhra-timing-app defaults).
+  - variable: AUTH_ALLOWED_EMAILS
+    value: ""
+

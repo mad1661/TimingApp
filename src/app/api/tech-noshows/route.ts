@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getVisibleEventRuns, getEvents, storeScrapedRuns, logFetch } from "@/lib/db";
 import { loginAndFetch } from "@/lib/scraper";
 import { parseTechCards, buildTechNoShowReport } from "@/lib/tech-noshows";
 
 export const runtime = "nodejs";
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const form = await request.formData();
     const file = form.get("file");
@@ -71,3 +72,5 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+export const POST = withApiAuth(postHandler);
