@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { deleteEtFinalsSetup, listEtFinalsSetups, saveEtFinalsSetup } from "@/lib/db";
 import type { EtFinalsConfig } from "@/lib/et-finals";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+async function getHandler() {
   const setups = await listEtFinalsSetups();
   return NextResponse.json({ setups }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = (await request.json()) as {
       name?: string;
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+async function deleteHandler(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 });
   try {
@@ -47,3 +48,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Failed to delete settings" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);
+export const DELETE = withApiAuth(deleteHandler);

@@ -1,9 +1,18 @@
 rules_version = '2';
 
+// Locked 2026-10-16 (app-readiness fix #1). All TimingApp data access goes
+// through the Next.js server (src/lib/firebase-admin.ts, Admin SDK), which
+// bypasses these rules. No browser/Pi/announcer client talks to this
+// Firestore directly (announcers use the nhra-timing-api RTDB), so direct
+// client access is denied. Rollback copy: shared/cto/app-readiness/rollback/.
+//
+// Keep deny-all even after app login ships: the browser talks to /api/*, not
+// Firestore. Never use `allow … if request.auth != null` — Anonymous sign-in
+// is enabled on this project, so anyone can mint a token that satisfies it.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{document=**} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
   }
 }

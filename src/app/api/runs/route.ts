@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { queryRuns, getRunFilters, getEvents } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -15,11 +16,11 @@ const NO_STORE_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-export async function OPTIONS() {
+async function optionsHandler() {
   return new NextResponse(null, { status: 204, headers: NO_STORE_HEADERS });
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
     const eventCode = params.get("event_code") || "";
@@ -66,3 +67,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Failed to query runs" }, { status: 500, headers: NO_STORE_HEADERS });
   }
 }
+
+export const OPTIONS = withApiAuth(optionsHandler);
+export const GET = withApiAuth(getHandler);

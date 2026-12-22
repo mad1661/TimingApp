@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getDb } from "@/lib/firebase-admin";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(req: NextRequest) {
+async function getHandler(req: NextRequest) {
   const eventKey = req.nextUrl.searchParams.get("event_key");
   if (!eventKey) {
     return NextResponse.json({ error: "event_key required" }, { status: 400 });
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const { event_key, startTime, entries, eventName, date, delayMinutes } = body;
@@ -79,3 +80,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to save plan" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

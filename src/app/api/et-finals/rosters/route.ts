@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import {
   deleteEtFinalsRoster,
   getEtFinalsRosters,
@@ -9,7 +10,7 @@ import { parseEtFinalsRosterWorkbooks } from "@/lib/et-finals-parse";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const season = request.nextUrl.searchParams.get("season") || undefined;
   try {
     const rosters = await getEtFinalsRosters(season);
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
 // Re-key a roster onto a different track code. Needed when a template arrives
 // with the code cell blank and the roster lands under a guessed code that the
 // tech cards don't share.
-export async function PATCH(request: NextRequest) {
+async function patchHandler(request: NextRequest) {
   try {
     const body = (await request.json()) as { id?: string; track_code?: string };
     if (!body.id || !body.track_code) {
@@ -104,7 +105,7 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
+async function deleteHandler(request: NextRequest) {
   const id = request.nextUrl.searchParams.get("id");
   if (!id) return NextResponse.json({ error: "id is required" }, { status: 400 });
   try {
@@ -115,3 +116,8 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Failed to delete roster" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);
+export const PATCH = withApiAuth(patchHandler);
+export const DELETE = withApiAuth(deleteHandler);

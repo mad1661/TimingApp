@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { fetchEventList, fetchEventDates, invalidateSession } from "@/lib/scraper";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = await request.json();
     const { username, password, season, eventType, action, event } = body;
@@ -38,3 +39,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

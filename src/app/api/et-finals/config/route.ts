@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getEtFinalsConfig, saveEtFinalsConfig } from "@/lib/db";
 import type { EtFinalsConfig } from "@/lib/et-finals";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const eventCode = params.get("event_code");
   const season = params.get("season");
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ config }, { headers: { "Cache-Control": "no-store, max-age=0" } });
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = (await request.json()) as {
       event_code?: string;
@@ -32,3 +33,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to save config" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

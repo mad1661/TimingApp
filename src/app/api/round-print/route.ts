@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getVisibleEventRuns, type RunRow } from "@/lib/db";
 import { buildTimestampGroups, parseTsToDate } from "@/lib/timestamp-utils";
 
@@ -146,7 +147,7 @@ function computeRemarks(r: RunRow): string {
   return parts.join(" ");
 }
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   try {
     const params = request.nextUrl.searchParams;
     const eventCode = params.get("event_code") || "";
@@ -516,3 +517,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Failed to build round print" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);

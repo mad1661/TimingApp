@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getEtFinalsStandings } from "@/lib/db";
 
 // Standings are recomputed from the current runs on every request; caching them
 // would put yesterday's round on the board.
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const eventCode = params.get("event_code");
   const season = params.get("season");
@@ -24,3 +25,5 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Failed to compute standings" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);

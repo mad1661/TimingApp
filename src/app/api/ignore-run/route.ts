@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getDb } from "@/lib/firebase-admin";
 import { normalizeDedupKey } from "@/lib/db";
 
@@ -8,7 +9,7 @@ function docId(eventCode: string, season: string): string {
   return `${eventCode}_${season}`;
 }
 
-export async function GET(req: NextRequest) {
+async function getHandler(req: NextRequest) {
   const eventCode = req.nextUrl.searchParams.get("event_code");
   const season = req.nextUrl.searchParams.get("season");
   if (!eventCode || !season) {
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     const { event_code, season, dedup_key, dedup_keys, action } = await req.json();
     if (!event_code || !season || (!dedup_key && !Array.isArray(dedup_keys))) {
@@ -78,3 +79,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to update" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

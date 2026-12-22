@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import {
   getEtFinalsTrackCodes,
   getEtFinalsTrackNames,
@@ -8,7 +9,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: NextRequest) {
+async function getHandler(request: NextRequest) {
   const season = request.nextUrl.searchParams.get("season");
   if (!season) return NextResponse.json({ error: "season is required" }, { status: 400 });
   try {
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const body = (await request.json()) as {
       season?: string;
@@ -39,3 +40,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to save track names" }, { status: 500 });
   }
 }
+
+export const GET = withApiAuth(getHandler);
+export const POST = withApiAuth(postHandler);

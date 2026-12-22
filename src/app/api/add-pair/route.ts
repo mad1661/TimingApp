@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { insertRuns, getEventRunsIncludingIgnored, type RunRow } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     const body = await req.json();
     const { event_code, season, runs } = body as {
@@ -61,3 +62,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to add pair" }, { status: 500 });
   }
 }
+
+export const POST = withApiAuth(postHandler);

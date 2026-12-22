@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { loginAndFetch, fetchEventDates, invalidateSession, type NhraEvent } from "@/lib/scraper";
 import { getEvents, insertEvent, storeScrapedRuns, getScheduleData, getDistinctRounds, getCategories, invalidateEventCache, type RunRow } from "@/lib/db";
 
@@ -18,7 +19,7 @@ function parseStartDate(s: string | null | undefined): number {
  * tracked. Returns the schedule for that event so the /share page can render
  * it without ever touching a credential client-side.
  */
-export async function POST(req: NextRequest) {
+async function postHandler(req: NextRequest) {
   try {
     // Secrets can carry a trailing newline from Secret Manager — trim them.
     const username = process.env.NHRA_USERNAME?.trim();
@@ -174,6 +175,9 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET(req: NextRequest) {
+async function getHandler(req: NextRequest) {
   return POST(req);
 }
+
+export const POST = withApiAuth(postHandler);
+export const GET = withApiAuth(getHandler);

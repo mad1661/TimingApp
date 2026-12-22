@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getAllTechCards, getQualifyingConfig, getTaggedRunsForEvent } from "@/lib/db";
 import { qualRuleFromMode, type EdataTechCard, type QualRule, type TimingSystem } from "@/lib/edata-export";
 import { buildDataOutArtifacts } from "@/lib/dataout-export";
@@ -56,7 +57,7 @@ interface DataOutRequest {
  *
  * POST rather than GET because the header logos ride along as data URLs.
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     let body: DataOutRequest = {};
     try {
@@ -197,3 +198,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

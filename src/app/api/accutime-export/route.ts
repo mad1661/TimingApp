@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { withApiAuth } from "@/lib/auth-session";
 import { getAllTechCards } from "@/lib/db";
 import type { EdataTechCard } from "@/lib/edata-export";
 import {
@@ -48,7 +49,7 @@ const NO_STORE_HEADERS = {
  * than the pack's classes (`pack_mode` = "replace" starts a new pack,
  * "merge" adds to the current one anyway).
  */
-export async function POST(request: NextRequest) {
+async function postHandler(request: NextRequest) {
   try {
     const form = await request.formData();
     const files = form.getAll("files").filter((f): f is File => f instanceof File);
@@ -228,3 +229,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withApiAuth(postHandler);

@@ -231,6 +231,19 @@ export default function Navbar() {
               v{APP_VERSION}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await fetch("/api/auth/logout", { method: "POST" });
+              } finally {
+                window.location.href = "/login";
+              }
+            }}
+            className="w-full rounded-lg border border-nhra-border bg-nhra-card px-3 py-2 text-xs font-medium text-gray-400 hover:border-nhra-accent/40 hover:text-white transition-colors"
+          >
+            Sign out
+          </button>
         </div>
       </nav>
 

@@ -16,6 +16,16 @@ There is **no test framework** configured. Validate changes with `npm run lint` 
 
 `npm run backfill` (runs `scripts/backfill.ts` via `tsx`) must run **locally, not in the sandbox** — getresults.nhradata.com is firewalled there. It needs `NHRA_USERNAME`, `NHRA_PASSWORD`, and Firestore credentials (`GOOGLE_APPLICATION_CREDENTIALS` or the `FB_ADMIN_*` env vars). It checkpoints to `.backfill-progress.json` and is safe to re-run (writes dedupe).
 
+### Auth (login)
+
+Pages and `/api/*` require an allowlisted Firebase session cookie (`AUTH_ALLOWED_EMAILS`, comma-separated, server-only). Public exceptions are listed in `src/lib/auth-public.ts` (share boards, `/day/*`, announcer `GET /api/runs` / `GET /api/live-runs`, `/api/public-fetch`, `GET /api/et-finals`, `GET /api/schedule-plan`, `GET /api/stats?type=schedule`, `/api/auth/*`).
+
+**Local login (real Auth):** enable Email/Password only in the Firebase console (no Google, no self sign-up — create users in the console), set `NEXT_PUBLIC_FIREBASE_API_KEY` + `NEXT_PUBLIC_FIREBASE_APP_ID` (and optional `AUTH_DOMAIN` / `PROJECT_ID`), set `AUTH_ALLOWED_EMAILS` to those emails, run with Admin credentials (`FB_ADMIN_*` or `GOOGLE_APPLICATION_CREDENTIALS`). Or point at the Auth emulator with `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099` (and the matching Admin emulator env) — never use Anonymous sign-in for app login. Console-created accounts often have `email_verified=false`; the allowlist is the gate (verification is not required).
+
+**Local bypass (no Auth):** `AUTH_DEV_BYPASS=1` skips the session check only when `K_SERVICE` is unset. Cloud Run / App Hosting always set `K_SERVICE`, so this flag cannot open production even if someone adds it to `apphosting.yaml`. Prefer the real login path when testing allowlist behaviour.
+
+`npx tsx scripts/auth-route-check.ts` hits a running `next start` and checks public vs protected status codes.
+
 ## Stack & deployment
 
 Next.js 14 App Router (React 18, TypeScript `strict`), Tailwind CSS v4 (theme tokens like `nhra-red`/`nhra-card` come from the `@theme` block in `src/app/globals.css` — **not** the vestigial `tailwind.config.ts`; see Gotchas), Firebase Admin SDK → Firestore. Deployed to Cloud Run via **Firebase App Hosting** (`apphosting.yaml`), which injects `NHRA_USERNAME`/`NHRA_PASSWORD` secrets and `FB_ADMIN_PROJECT_ID`. Import alias: `@/*` → `src/*`.
@@ -120,7 +130,7 @@ Track codes (`LV`, `ND`, `MG`, …) are the team identity everywhere — but ros
 
 ## Gotchas
 
-- **`firestore.rules` is wide open** (`allow read, write: if true`). There is no auth at the database layer.
+- **`firestore.rules` is deny-all** (`allow read, write: if false`). The browser never talks to Firestore; all data goes through `/api/*` via the Admin SDK (which bypasses rules). App login (Firebase Auth **email/password only** → HttpOnly session cookie, allowlist `AUTH_ALLOWED_EMAILS`) gates pages and API routes in `src/middleware.ts` + `withApiAuth` / `requireApiAuth`. Accounts are created in the Firebase console (no sign-up UI); `email_verified` is not required for allowlisted users. Public exceptions (share boards, `/day/*`, announcer `GET /api/runs`) live in `src/lib/auth-public.ts`. Do not open rules with `request.auth != null`. Nothing in TimingApp (or the announcer's TimingApp API calls) uses Anonymous Auth; disable that provider when locking down Auth.
 - **A pass getresults moves to another round is stored twice.** The round is part of the dedup key and `collapseNearDuplicatePasses` only merges copies within one round, so the old copy (MI1 2026: two FSS Q2 pairs still filed as E1) stays in the store. Only the Data Out export filters it (`findSupersededCopies`); ladders, schedule, stats and ET Finals scoring still see it.
 - Scraping API routes declare `export const dynamic = "force-dynamic"` and return no-store cache headers. This is deliberate — defeating Next.js's data cache fixes a recurring "Refresh Data returns yesterday's runs" class of bug. Keep it when adding scrape endpoints.
 - `firebase-admin` is listed in `serverComponentsExternalPackages` (next.config.mjs). `db.ts` and `firebase-admin.ts` are server-only.
