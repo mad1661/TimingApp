@@ -7,13 +7,24 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from "firebase/auth";
-import BrandMark from "@/components/BrandMark";
 import { getFirebaseAuth } from "@/lib/firebase-client";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
   if (raw.startsWith("/login")) return "/";
   return raw;
+}
+
+/** Flat mark — no BrandMark gloss/gradient/shadow (see BrandMark.tsx). */
+function FlatMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex h-10 w-10 items-center justify-center bg-nhra-red font-display text-lg font-bold text-white"
+    >
+      TD
+    </span>
+  );
 }
 
 function LoginForm() {
@@ -35,7 +46,6 @@ function LoginForm() {
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      // Drop the client Auth session so a rejected account doesn't linger.
       try {
         await signOut(getFirebaseAuth());
       } catch {
@@ -90,10 +100,12 @@ function LoginForm() {
     }
   }
 
+  // Solid surface tokens only — no body gradient bleed, no card/button glow
+  // from globals.css (.bg-nhra-card.rounded-xl / button.bg-nhra-red).
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
-      <div className="mb-8 flex flex-col items-center gap-3 text-center">
-        <BrandMark />
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-nhra-darker px-4 py-10">
+      <div className="mb-8 flex w-full max-w-sm flex-col items-center gap-3 text-center">
+        <FlatMark />
         <h1 className="font-display text-3xl font-bold tracking-wide text-white">
           Timing Data
         </h1>
@@ -102,7 +114,7 @@ function LoginForm() {
         </p>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-nhra-border bg-nhra-card p-5">
+      <div className="w-full max-w-sm space-y-4 border border-nhra-border bg-nhra-dark p-5">
         <form onSubmit={onEmailSubmit} className="space-y-3">
           <label className="block space-y-1">
             <span className="text-xs font-medium text-gray-400">Email</span>
@@ -112,7 +124,7 @@ function LoginForm() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-nhra-border bg-nhra-darker px-3 py-2 text-sm text-white outline-none focus:border-nhra-accent"
+              className="w-full border border-nhra-border bg-nhra-darker px-3 py-2 text-sm text-white outline-none focus:border-nhra-accent focus:[box-shadow:none]"
             />
           </label>
           <label className="block space-y-1">
@@ -123,13 +135,15 @@ function LoginForm() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-nhra-border bg-nhra-darker px-3 py-2 text-sm text-white outline-none focus:border-nhra-accent"
+              className="w-full border border-nhra-border bg-nhra-darker px-3 py-2 text-sm text-white outline-none focus:border-nhra-accent focus:[box-shadow:none]"
             />
           </label>
+          {/* Avoid `bg-nhra-red` on buttons — globals.css adds sheen + glow. */}
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-lg bg-nhra-red px-3 py-2.5 text-sm font-semibold text-white hover:bg-nhra-red/85 disabled:opacity-50"
+            className="w-full px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+            style={{ backgroundColor: "var(--color-nhra-red)" }}
           >
             {busy ? "Signing in…" : "Sign in"}
           </button>
@@ -165,7 +179,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center text-sm text-gray-400">
+        <div className="flex min-h-screen items-center justify-center bg-nhra-darker text-sm text-gray-400">
           Loading…
         </div>
       }
