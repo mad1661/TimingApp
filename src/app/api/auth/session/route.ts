@@ -11,7 +11,8 @@ export const runtime = "nodejs";
 
 /**
  * Exchange a Firebase ID token for an HttpOnly session cookie.
- * Allowlist + email_verified enforced here; rejected users get no cookie.
+ * Allowlist enforced here (email_verified is not required for console-created
+ * email/password accounts). Rejected users get no cookie.
  */
 export async function POST(request: NextRequest) {
   let idToken = "";

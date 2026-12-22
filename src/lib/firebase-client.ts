@@ -1,16 +1,13 @@
 "use client";
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
-import {
-  getAuth,
-  GoogleAuthProvider,
-  type Auth,
-} from "firebase/auth";
+import { getAuth, type Auth } from "firebase/auth";
 
 /**
- * Browser Firebase app — used only on /login for email/password + Google.
+ * Browser Firebase app — used only on /login for email/password.
  * Config is public by design (apiKey is not a secret). Values come from
  * NEXT_PUBLIC_FIREBASE_* so nothing sensitive lands in the repo.
+ * Accounts are created in the Firebase console (no self sign-up).
  */
 function clientConfig() {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
@@ -39,10 +36,4 @@ export function getFirebaseAuth(): Auth {
     auth = getAuth(app);
   }
   return auth;
-}
-
-export function getGoogleProvider(): GoogleAuthProvider {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  return provider;
 }

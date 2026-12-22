@@ -48,6 +48,10 @@ function adminAuth() {
 /**
  * Verify the Firebase session cookie and re-check the allowlist.
  * Returns null when missing/invalid; throws nothing for bad cookies.
+ *
+ * email_verified is NOT required: accounts are created in the Firebase
+ * console (email/password), where the verified flag is often false until
+ * the user clicks a verification link. The allowlist is the access gate.
  */
 export async function verifySession(
   sessionCookie: string | undefined,
@@ -65,16 +69,13 @@ export async function verifySession(
 
   try {
     const decoded = await adminAuth().verifySessionCookie(sessionCookie, true);
+    if (decoded.firebase?.sign_in_provider === "anonymous") return null;
     const email = (decoded.email || "").toLowerCase();
     if (!email || !isEmailAllowed(email)) return null;
-    // Admin typings treat email_verified as true | undefined; still reject an
-    // explicit false if a future SDK/runtime surfaces one.
-    const verified = Boolean(decoded.email_verified);
-    if (!verified) return null;
     return {
       uid: decoded.uid,
       email,
-      emailVerified: verified,
+      emailVerified: Boolean(decoded.email_verified),
       name: typeof decoded.name === "string" ? decoded.name : undefined,
     };
   } catch {
@@ -118,12 +119,8 @@ export async function requireApiAuth(
         { status: 403 },
       );
     }
-    if (!decoded.email_verified) {
-      return NextResponse.json(
-        { error: "Email not verified" },
-        { status: 403 },
-      );
-    }
+    // Allowlisted email/password accounts created in the console may have
+    // email_verified=false; do not require verification.
     if (!isEmailAllowed(email)) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
@@ -165,11 +162,8 @@ export async function createSessionCookie(idToken: string): Promise<{
     return { error: "No email on account", status: 403 };
   }
 
-  // Require verified email for Google (and any provider that sets the claim).
-  if (decoded.email_verified !== true) {
-    return { error: "Email not verified", status: 403 };
-  }
-
+  // Allowlist is the gate. Console-created email/password users often have
+  // email_verified=false; requiring verification would lock them out.
   if (!isEmailAllowed(email)) {
     return { error: "This account is not allowlisted", status: 403 };
   }
@@ -183,7 +177,7 @@ export async function createSessionCookie(idToken: string): Promise<{
     user: {
       uid: decoded.uid,
       email,
-      emailVerified: true,
+      emailVerified: Boolean(decoded.email_verified),
       name: typeof decoded.name === "string" ? decoded.name : undefined,
     },
   };

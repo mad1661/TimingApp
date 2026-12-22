@@ -3,12 +3,12 @@
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
 } from "firebase/auth";
 import BrandMark from "@/components/BrandMark";
-import { getFirebaseAuth, getGoogleProvider } from "@/lib/firebase-client";
+import { getFirebaseAuth } from "@/lib/firebase-client";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
@@ -24,6 +24,7 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function establishSession(idToken: string) {
@@ -34,8 +35,7 @@ function LoginForm() {
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      // Drop the client Auth session so a non-allowlisted Google account
-      // doesn't linger in indexedDB after a 403.
+      // Drop the client Auth session so a rejected account doesn't linger.
       try {
         await signOut(getFirebaseAuth());
       } catch {
@@ -48,6 +48,7 @@ function LoginForm() {
   async function onEmailSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    setInfo("");
     setBusy(true);
     try {
       const cred = await signInWithEmailAndPassword(
@@ -66,17 +67,24 @@ function LoginForm() {
     }
   }
 
-  async function onGoogle() {
+  async function onForgotPassword() {
     setError("");
+    setInfo("");
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setError("Enter your email above, then click Forgot password?");
+      return;
+    }
     setBusy(true);
     try {
-      const cred = await signInWithPopup(getFirebaseAuth(), getGoogleProvider());
-      const idToken = await cred.user.getIdToken();
-      await establishSession(idToken);
-      router.replace(next);
-      router.refresh();
+      await sendPasswordResetEmail(getFirebaseAuth(), trimmed);
+      setInfo(
+        "If that account exists, a password reset email is on the way. Check your inbox.",
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Google sign-in failed");
+      setError(
+        err instanceof Error ? err.message : "Could not send reset email",
+      );
     } finally {
       setBusy(false);
     }
@@ -95,21 +103,6 @@ function LoginForm() {
       </div>
 
       <div className="space-y-4 rounded-xl border border-nhra-border bg-nhra-card p-5">
-        <button
-          type="button"
-          onClick={onGoogle}
-          disabled={busy}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-nhra-border bg-nhra-darker px-3 py-2.5 text-sm font-semibold text-white hover:border-nhra-accent/40 disabled:opacity-50"
-        >
-          Continue with Google
-        </button>
-
-        <div className="flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-wider text-gray-500">
-          <span className="h-px flex-1 bg-nhra-border" />
-          or email
-          <span className="h-px flex-1 bg-nhra-border" />
-        </div>
-
         <form onSubmit={onEmailSubmit} className="space-y-3">
           <label className="block space-y-1">
             <span className="text-xs font-medium text-gray-400">Email</span>
@@ -142,6 +135,22 @@ function LoginForm() {
           </button>
         </form>
 
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={onForgotPassword}
+            disabled={busy}
+            className="text-sm font-medium text-nhra-accent hover:underline disabled:opacity-50"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        {info && (
+          <p className="text-sm text-green-400" role="status">
+            {info}
+          </p>
+        )}
         {error && (
           <p className="text-sm text-red-400" role="alert">
             {error}
